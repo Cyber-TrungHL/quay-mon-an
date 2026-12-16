@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hôm nay ăn gì? – Vòng quay món ăn</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍜</text></svg>">
+<style>
+  :root {
+    --bg: #fff8f0;
+    --card: #ffffff;
+    --ink: #2b2118;
+    --muted: #8a7a6a;
+    --accent: #e8590c;
+    --accent-2: #f08c00;
+    --line: #f1e3d3;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  header { text-align: center; padding: 28px 16px 8px; }
+  header h1 { margin: 0; font-size: clamp(26px, 5vw, 40px); }
+  header p { margin: 6px 0 0; color: var(--muted); }
+
+  .tabs {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+    padding: 16px;
+  }
+  .tab {
+    border: 2px solid var(--line); background: var(--card); color: var(--ink);
+    padding: 10px 18px; border-radius: 999px; font-size: 16px; cursor: pointer;
+    font-weight: 600; transition: all .15s;
+  }
+  .tab:hover { border-color: var(--accent-2); }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  main {
+    max-width: 1100px; margin: 0 auto; padding: 0 16px 40px;
+    display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start;
+  }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+
+  .wheel-card {
+    background: var(--card); border-radius: var(--radius); padding: 24px;
+    box-shadow: 0 6px 24px rgba(120, 60, 0, .08);
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .wheel-wrap { position: relative; width: min(500px, 100%); aspect-ratio: 1; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .pointer {
+    position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 18px solid transparent; border-right: 18px solid transparent;
+    border-top: 34px solid var(--ink);
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.25));
+    z-index: 2;
+  }
+  .hub {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 18%; aspect-ratio: 1; border-radius: 50%;
+    background: #fff; border: 5px solid var(--ink);
+    display: grid; place-items: center; font-size: clamp(18px, 4vw, 30px);
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+  }
+  .spin-btn {
+    margin-top: 20px; padding: 14px 48px; font-size: 20px; font-weight: 700;
+    border: none; border-radius: 999px; cursor: pointer; color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 6px 16px rgba(232, 89, 12, .35); transition: transform .1s;
+  }
+  .spin-btn:hover:not(:disabled) { transform: translateY(-2px); }
+  .spin-btn:disabled { opacity: .55; cursor: not-allowed; }
+  .result {
+    margin-top: 16px; min-height: 32px; font-size: 22px; font-weight: 700;
+    text-align: center; color: var(--accent);
+  }
+
+  aside {
+    background: var(--card); border-radius: var(--radius); padding: 20px;
+    box-shadow: 0 6px 24px rgba(120, 60, 0, .08);
+  }
+  aside h2 { margin: 0 0 12px; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+  aside h2 small { color: var(--muted); font-weight: 400; font-size: 14px; }
+  .add-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .add-row input {
+    flex: 1; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; font-size: 15px;
+  }
+  .add-row input:focus { outline: none; border-color: var(--accent-2); }
+  .add-row button, .small-btn {
+    border: none; background: var(--ink); color: #fff; border-radius: 10px;
+    padding: 0 14px; font-size: 15px; cursor: pointer; font-weight: 600;
+  }
+  ul { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow-y: auto; }
+  li {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; border-radius: 10px; font-size: 15px;
+  }
+  li:nth-child(odd) { background: #fdf6ee; }
+  li .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; flex: none; }
+  li .name { display: flex; align-items: center; }
+  li .tag { color: var(--muted); font-size: 12px; margin-left: 6px; }
+  li button {
+    border: none; background: transparent; color: #c0392b; cursor: pointer;
+    font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 6px;
+  }
+  li button:hover { background: #fde2df; }
+  .footer-actions { margin-top: 12px; display: flex; justify-content: flex-end; }
+  .small-btn { padding: 8px 12px; font-size: 13px; background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .small-btn:hover { color: var(--ink); border-color: var(--muted); }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+
+  /* Popup kết quả */
+  .modal {
+    position: fixed; inset: 0; background: rgba(43, 33, 24, .55);
+    display: none; place-items: center; z-index: 10; padding: 16px;
+  }
+  .modal.show { display: grid; }
+  .modal-box {
+    background: #fff; border-radius: 20px; padding: 32px 28px; text-align: center;
+    max-width: 380px; width: 100%; animation: pop .35s ease;
+  }
+  .modal-box .emoji { font-size: 64px; }
+  .modal-box h3 { margin: 4px 0 4px; color: var(--muted); font-weight: 500; }
+  .modal-box .dish { font-size: 30px; font-weight: 800; color: var(--accent); margin: 8px 0 20px; }
+  .modal-box .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .modal-box button {
+    padding: 10px 20px; border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer;
+    border: 2px solid var(--accent); background: #fff; color: var(--accent);
+  }
+  .modal-box button.primary { background: var(--accent); color: #fff; }
+  @keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🍜 Hôm nay ăn gì?</h1>
+  <p>Chọn loại món, bấm quay, để vòng quay quyết định giúp bạn!</p>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+
+<main>
+  <section class="wheel-card">
+    <div class="wheel-wrap">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="1000" height="1000"></canvas>
+      <div class="hub" id="hub">🍽️</div>
+    </div>
+    <button class="spin-btn" id="spinBtn">QUAY!</button>
+    <div class="result" id="result"></div>
+  </section>
+
+  <aside>
+    <h2><span id="listTitle">Danh sách món</span> <small id="count"></small></h2>
+    <p class="hint" id="hint">Thêm hoặc xoá món tuỳ ý. Danh sách được lưu trên trình duyệt của bạn.</p>
+    <form class="add-row" id="addForm">
+      <input id="newDish" placeholder="Thêm món mới..." maxlength="40" autocomplete="off">
+      <button type="submit">Thêm</button>
+    </form>
+    <ul id="list"></ul>
+    <div class="footer-actions">
+      <button class="small-btn" id="resetBtn">↺ Khôi phục danh sách mặc định</button>
+    </div>
+  </aside>
+</main>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="emoji" id="mEmoji">🎉</div>
+    <h3>Hôm nay mình ăn...</h3>
+    <div class="dish" id="mDish"></div>
+    <div class="btns">
+      <button class="primary" id="okBtn">Chốt luôn!</button>
+      <button id="againBtn">Quay lại</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATEGORIES = {
+  anvat: {
+    label: "🍢 Ăn vặt", emoji: "🍢",
+    colors: ["#ff8787", "#ffa94d", "#ffd43b", "#69db7c", "#4dabf7", "#b197fc", "#f783ac", "#63e6be"],
+    dishes: ["Bánh tráng trộn", "Trà sữa trân châu", "Xoài lắc", "Bánh tráng nướng", "Cá viên chiên",
+             "Bột chiên", "Gỏi cuốn", "Bánh flan", "Chè Thái", "Khoai tây chiên",
+             "Bánh xèo mini", "Ốc luộc", "Bắp xào", "Hột vịt lộn", "Nem chua rán", "Sữa chua mít"]
+  },
+  antrua: {
+    label: "🍚 Ăn trưa", emoji: "🍚",
+    colors: ["#e8590c", "#f08c00", "#fab005", "#82c91e", "#20c997", "#22b8cf", "#4c6ef5", "#be4bdb"],
+    dishes: ["Cơm tấm sườn", "Phở bò", "Bún chả", "Bún bò Huế", "Cơm gà Hải Nam",
+             "Bánh mì thịt", "Hủ tiếu Nam Vang", "Mì Quảng", "Cơm văn phòng", "Bún riêu",
+             "Cơm chiên dương châu", "Bún thịt nướng", "Miến gà", "Cháo lòng", "Bánh canh cua", "Cơm rang dưa bò"]
+  },
+  lau: {
+    label: "🍲 Lẩu", emoji: "🍲",
+    colors: ["#c92a2a", "#e03131", "#f76707", "#f59f00", "#d6336c", "#ae3ec9", "#e8590c", "#fd7e14"],
+    dishes: ["Lẩu Thái", "Lẩu bò", "Lẩu gà lá é", "Lẩu cá kèo", "Lẩu hải sản",
+             "Lẩu mắm", "Lẩu riêu cua bắp bò", "Lẩu dê", "Lẩu nấm", "Lẩu Tứ Xuyên",
+             "Lẩu cua đồng", "Lẩu ếch măng cay"]
+  },
+  nuong: {
+    label: "🔥 Nướng", emoji: "🔥",
+    colors: ["#862e9c", "#c2255c", "#e8590c", "#d9480f", "#5f3dc4", "#364fc7", "#2b8a3e", "#a61e4d"],
+    dishes: ["BBQ Hàn Quốc", "Nướng Nhật (Yakiniku)", "Bò nướng lá lốt", "Hải sản nướng", "Ba chỉ nướng",
+             "Gà nướng mật ong", "Sườn nướng BBQ", "Xiên que nướng", "Nướng ngói", "Bạch tuộc nướng",
+             "Lòng nướng", "Bò cuộn nấm kim châm"]
+  }
+};
+const ALL_KEY = "all";
+const STORAGE = "quay-mon-an:v1";
+
+let state = load();
+let current = "antrua";
+let rotation = 0;          // radian hiện tại của vòng quay
+let spinning = false;
+let lastWinner = null;
+
+function defaults() {
+  const s = {};
+  for (const k in CATEGORIES) s[k] = [...CATEGORIES[k].dishes];
+  return s;
+}
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE));
+    if (s && typeof s === "object") {
+      for (const k in CATEGORIES) if (!Array.isArray(s[k])) s[k] = [...CATEGORIES[k].dishes];
+      return s;
+    }
+  } catch (e) {}
+  return defaults();
+}
+function save() { localStorage.setItem(STORAGE, JSON.stringify(state)); }
+
+// Danh sách món đang hiển thị trên vòng quay: [{name, cat}]
+function items() {
+  if (current === ALL_KEY) {
+    const out = [];
+    for (const k in CATEGORIES) state[k].forEach(n => out.push({ name: n, cat: k }));
+    return out;
+  }
+  return state[current].map(n => ({ name: n, cat: current }));
+}
+function colorFor(item, i) {
+  const pal = current === ALL_KEY
+    ? [CATEGORIES[item.cat].colors[i % 4], CATEGORIES[item.cat].colors[4 + (i % 4)]]
+    : CATEGORIES[current].colors;
+  return current === ALL_KEY ? pal[i % 2] : pal[i % pal.length];
+}
+
+// ---------- Tabs ----------
+const tabsEl = document.getElementById("tabs");
+function renderTabs() {
+  tabsEl.innerHTML = "";
+  const entries = [...Object.entries(CATEGORIES).map(([k, c]) => [k, c.label]), [ALL_KEY, "🎲 Tất cả"]];
+  for (const [k, label] of entries) {
+    const b = document.createElement("button");
+    b.className = "tab" + (k === current ? " active" : "");
+    b.textContent = label;
+    b.onclick = () => { if (spinning) return; current = k; rotation = 0; render(); };
+    tabsEl.appendChild(b);
+  }
+}
+
+// ---------- Wheel ----------
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+function drawWheel() {
+  const list = items();
+  const W = canvas.width, c = W / 2, r = c - 12;
+  ctx.clearRect(0, 0, W, W);
+
+  // viền ngoài
+  ctx.beginPath(); ctx.arc(c, c, r + 8, 0, Math.PI * 2); ctx.fillStyle = "#2b2118"; ctx.fill();
+
+  if (list.length === 0) {
+    ctx.beginPath(); ctx.arc(c, c, r, 0, Math.PI * 2); ctx.fillStyle = "#eee"; ctx.fill();
+    ctx.fillStyle = "#888"; ctx.font = "bold 40px Segoe UI, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("Chưa có món nào", c, c - 120);
+    return;
+  }
+  const seg = (Math.PI * 2) / list.length;
+  const fontSize = Math.max(18, Math.min(40, 520 / list.length + 14));
+  list.forEach((it, i) => {
+    // góc bắt đầu: đỉnh trên (-90°) + rotation
+    const start = rotation + i * seg - Math.PI / 2;
+    ctx.beginPath(); ctx.moveTo(c, c); ctx.arc(c, c, r, start, start + seg); ctx.closePath();
+    ctx.fillStyle = colorFor(it, i); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 3; ctx.stroke();
+
+    ctx.save();
+    ctx.translate(c, c); ctx.rotate(start + seg / 2);
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fff"; ctx.font = `bold ${fontSize}px Segoe UI, sans-serif`;
+    ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 4;
+    let text = it.name;
+    const maxW = r - 120;
+    while (ctx.measureText(text).width > maxW && text.length > 3) text = text.slice(0, -2) + "…";
+    ctx.fillText(text, r - 24, 0);
+    ctx.restore();
+  });
+}
+
+// Món đang nằm dưới kim (kim ở đỉnh)
+function indexAtPointer() {
+  const n = items().length;
+  const seg = (Math.PI * 2) / n;
+  const a = ((-rotation) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+  return Math.floor(a / seg) % n;
+}
+
+function spin() {
+  const list = items();
+  if (spinning || list.length < 2) return;
+  spinning = true;
+  document.getElementById("spinBtn").disabled = true;
+  document.getElementById("result").textContent = "";
+
+  const n = list.length, seg = (Math.PI * 2) / n;
+  const target = Math.floor(Math.random() * n);
+  // lệch ngẫu nhiên trong ô để trông tự nhiên
+  const offset = (Math.random() * 0.7 + 0.15) * seg;
+  const desired = -(target * seg + offset);        // rotation mod 2π cần đạt
+  const cur = rotation % (Math.PI * 2);
+  let delta = desired - cur;
+  delta = ((delta % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const total = delta + Math.PI * 2 * (6 + Math.floor(Math.random() * 3));
+  const startRot = rotation, duration = 5000 + Math.random() * 1200;
+  const t0 = performance.now();
+  let lastIdx = indexAtPointer();
+
+  function frame(now) {
+    const t = Math.min(1, (now - t0) / duration);
+    const ease = 1 - Math.pow(1 - t, 4);
+    rotation = startRot + total * ease;
+    drawWheel();
+    const idx = indexAtPointer();
+    if (idx !== lastIdx) { tick(); lastIdx = idx; }
+    if (t < 1) requestAnimationFrame(frame);
+    else finish(list[indexAtPointer()]);
+  }
+  requestAnimationFrame(frame);
+}
+
+function finish(item) {
+  spinning = false;
+  lastWinner = item;
+  document.getElementById("spinBtn").disabled = false;
+  document.getElementById("result").textContent = "👉 " + item.name;
+  document.getElementById("mDish").textContent = item.name;
+  document.getElementById("mEmoji").textContent = CATEGORIES[item.cat].emoji;
+  document.getElementById("modal").classList.add("show");
+  ding();
+}
+
+// ---------- Âm thanh nhỏ (không cần file) ----------
+let audio;
+function ac() { if (!audio) try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} return audio; }
+function beep(freq, dur, vol = 0.05, type = "square") {
+  const a = ac(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.value = freq; g.gain.value = vol;
+  o.connect(g); g.connect(a.destination);
+  o.start(); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur); o.stop(a.currentTime + dur);
+}
+function tick() { beep(900, 0.03, 0.03); }
+function ding() { beep(660, 0.15, 0.08, "sine"); setTimeout(() => beep(990, 0.3, 0.08, "sine"), 140); }
+
+// ---------- Danh sách ----------
+function renderList() {
+  const ul = document.getElementById("list");
+  const list = items();
+  ul.innerHTML = "";
+  document.getElementById("count").textContent = list.length + " món";
+  const isAll = current === ALL_KEY;
+  document.getElementById("listTitle").textContent = isAll ? "Tất cả các món" : CATEGORIES[current].label;
+  document.getElementById("addForm").style.display = isAll ? "none" : "flex";
+  document.getElementById("hint").textContent = isAll
+    ? "Đang quay trộn tất cả các loại. Chọn từng loại để thêm món."
+    : "Thêm hoặc xoá món tuỳ ý. Danh sách được lưu trên trình duyệt của bạn.";
+
+  list.forEach((it, i) => {
+    const li = document.createElement("li");
+    const name = document.createElement("span"); name.className = "name";
+    const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = colorFor(it, i);
+    name.appendChild(dot);
+    name.appendChild(document.createTextNode(it.name));
+    if (isAll) { const t = document.createElement("span"); t.className = "tag"; t.textContent = CATEGORIES[it.cat].emoji; name.appendChild(t); }
+    const del = document.createElement("button"); del.textContent = "×"; del.title = "Xoá món";
+    del.onclick = () => {
+      if (spinning) return;
+      const arr = state[it.cat]; const j = arr.indexOf(it.name);
+      if (j >= 0) arr.splice(j, 1);
+      save(); render();
+    };
+    li.appendChild(name); li.appendChild(del);
+    ul.appendChild(li);
+  });
+  document.getElementById("spinBtn").disabled = spinning || list.length < 2;
+}
+
+function render() { renderTabs(); drawWheel(); renderList(); document.getElementById("result").textContent = ""; }
+
+document.getElementById("addForm").onsubmit = e => {
+  e.preventDefault();
+  const inp = document.getElementById("newDish");
+  const v = inp.value.trim();
+  if (!v || current === ALL_KEY) return;
+  if (!state[current].some(x => x.toLowerCase() === v.toLowerCase())) state[current].push(v);
+  inp.value = ""; save(); render();
+};
+document.getElementById("resetBtn").onclick = () => {
+  if (spinning) return;
+  if (confirm("Khôi phục toàn bộ danh sách món về mặc định?")) { state = defaults(); save(); render(); }
+};
+document.getElementById("spinBtn").onclick = spin;
+document.getElementById("okBtn").onclick = () => document.getElementById("modal").classList.remove("show");
+document.getElementById("againBtn").onclick = () => { document.getElementById("modal").classList.remove("show"); setTimeout(spin, 200); };
+document.getElementById("modal").onclick = e => { if (e.target.id === "modal") e.currentTarget.classList.remove("show"); };
+document.getElementById("hub").onclick = spin;
+
+render();
+</script>
+</body>
+</html>
