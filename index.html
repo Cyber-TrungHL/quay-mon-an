@@ -41,17 +41,17 @@
   .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
   main {
-    max-width: 1100px; margin: 0 auto; padding: 0 16px 40px;
-    display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start;
+    max-width: 1140px; margin: 0 auto; padding: 0 16px 24px;
+    display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start;
   }
-  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  @media (max-width: 880px) { main { grid-template-columns: 1fr; } }
 
   .wheel-card {
     background: var(--card); border-radius: var(--radius); padding: 24px;
     box-shadow: 0 6px 24px rgba(120, 60, 0, .08);
     display: flex; flex-direction: column; align-items: center;
   }
-  .wheel-wrap { position: relative; width: min(500px, 100%); aspect-ratio: 1; }
+  .wheel-wrap { position: relative; width: min(560px, 100%); aspect-ratio: 1; }
   canvas { width: 100%; height: 100%; display: block; }
   .pointer {
     position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
@@ -63,10 +63,10 @@
   }
   .hub {
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: 18%; aspect-ratio: 1; border-radius: 50%;
-    background: #fff; border: 5px solid var(--ink);
+    width: 17%; aspect-ratio: 1; border-radius: 50%;
+    background: #fff; border: 5px solid var(--ink); cursor: pointer;
     display: grid; place-items: center; font-size: clamp(18px, 4vw, 30px);
-    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    box-shadow: 0 2px 8px rgba(0,0,0,.2); user-select: none;
   }
   .spin-btn {
     margin-top: 20px; padding: 14px 48px; font-size: 20px; font-weight: 700;
@@ -89,51 +89,71 @@
   aside h2 small { color: var(--muted); font-weight: 400; font-size: 14px; }
   .add-row { display: flex; gap: 8px; margin-bottom: 12px; }
   .add-row input {
-    flex: 1; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; font-size: 15px;
+    flex: 1; min-width: 0; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; font-size: 15px;
   }
   .add-row input:focus { outline: none; border-color: var(--accent-2); }
   .add-row button, .small-btn {
     border: none; background: var(--ink); color: #fff; border-radius: 10px;
     padding: 0 14px; font-size: 15px; cursor: pointer; font-weight: 600;
   }
-  ul { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow-y: auto; }
+  ul { list-style: none; margin: 0; padding: 0; max-height: 460px; overflow-y: auto; }
   li {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 8px 10px; border-radius: 10px; font-size: 15px;
+    padding: 6px 8px; border-radius: 10px; font-size: 15px;
   }
   li:nth-child(odd) { background: #fdf6ee; }
-  li .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; flex: none; }
-  li .name { display: flex; align-items: center; }
-  li .tag { color: var(--muted); font-size: 12px; margin-left: 6px; }
-  li button {
+  li .name { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  li .thumb {
+    width: 40px; height: 40px; border-radius: 50%; flex: none; border: 3px solid;
+    background: #fff center / cover no-repeat; display: grid; place-items: center;
+    font-size: 20px; cursor: pointer; padding: 0;
+  }
+  li .thumb:hover { filter: brightness(.9); }
+  li .tag { color: var(--muted); font-size: 12px; margin-left: 4px; }
+  li .del {
     border: none; background: transparent; color: #c0392b; cursor: pointer;
     font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 6px;
   }
-  li button:hover { background: #fde2df; }
+  li .del:hover { background: #fde2df; }
   .footer-actions { margin-top: 12px; display: flex; justify-content: flex-end; }
   .small-btn { padding: 8px 12px; font-size: 13px; background: transparent; color: var(--muted); border: 1px solid var(--line); }
   .small-btn:hover { color: var(--ink); border-color: var(--muted); }
   .hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
 
-  /* Popup kết quả */
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 16px 28px; }
+  footer a { color: inherit; }
+
+  /* Popup kết quả: bấm vào nền xám, nút ✕ hoặc phím Esc để đóng */
   .modal {
-    position: fixed; inset: 0; background: rgba(43, 33, 24, .55);
+    position: fixed; inset: 0; background: rgba(43, 33, 24, .6);
     display: none; place-items: center; z-index: 10; padding: 16px;
+    cursor: pointer; /* để iPhone/iPad nhận sự kiện bấm vào nền */
   }
   .modal.show { display: grid; }
   .modal-box {
-    background: #fff; border-radius: 20px; padding: 32px 28px; text-align: center;
+    position: relative; cursor: default;
+    background: #fff; border-radius: 20px; padding: 28px 24px 24px; text-align: center;
     max-width: 380px; width: 100%; animation: pop .35s ease;
   }
-  .modal-box .emoji { font-size: 64px; }
-  .modal-box h3 { margin: 4px 0 4px; color: var(--muted); font-weight: 500; }
-  .modal-box .dish { font-size: 30px; font-weight: 800; color: var(--accent); margin: 8px 0 20px; }
+  .modal-close {
+    position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%;
+    border: none; background: #f4ebe1; color: var(--ink); font-size: 18px; cursor: pointer; line-height: 1;
+  }
+  .modal-close:hover { background: #ead9c6; }
+  .m-photo {
+    width: 200px; height: 200px; margin: 0 auto 8px; border-radius: 50%;
+    border: 6px solid var(--accent); background: #fff8f0 center / cover no-repeat;
+    display: grid; place-items: center; font-size: 96px;
+    box-shadow: 0 8px 24px rgba(232, 89, 12, .25);
+  }
+  .modal-box h3 { margin: 8px 0 4px; color: var(--muted); font-weight: 500; }
+  .modal-box .dish { font-size: 28px; font-weight: 800; color: var(--accent); margin: 6px 0 20px; }
   .modal-box .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-  .modal-box button {
+  .modal-box .btns button {
     padding: 10px 20px; border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer;
     border: 2px solid var(--accent); background: #fff; color: var(--accent);
   }
-  .modal-box button.primary { background: var(--accent); color: #fff; }
+  .modal-box .btns button.primary { background: var(--accent); color: #fff; }
   @keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 </style>
 </head>
@@ -150,7 +170,7 @@
     <div class="wheel-wrap">
       <div class="pointer"></div>
       <canvas id="wheel" width="1000" height="1000"></canvas>
-      <div class="hub" id="hub">🍽️</div>
+      <div class="hub" id="hub" title="Quay">🍽️</div>
     </div>
     <button class="spin-btn" id="spinBtn">QUAY!</button>
     <div class="result" id="result"></div>
@@ -158,7 +178,7 @@
 
   <aside>
     <h2><span id="listTitle">Danh sách món</span> <small id="count"></small></h2>
-    <p class="hint" id="hint">Thêm hoặc xoá món tuỳ ý. Danh sách được lưu trên trình duyệt của bạn.</p>
+    <p class="hint" id="hint"></p>
     <form class="add-row" id="addForm">
       <input id="newDish" placeholder="Thêm món mới..." maxlength="40" autocomplete="off">
       <button type="submit">Thêm</button>
@@ -170,9 +190,14 @@
   </aside>
 </main>
 
+<footer>Ảnh món ăn từ Wikipedia / Wikimedia Commons, xem tác giả và giấy phép tại <a href="images/CREDITS.md">images/CREDITS.md</a>.</footer>
+
+<input type="file" id="filePick" accept="image/*" hidden>
+
 <div class="modal" id="modal">
-  <div class="modal-box">
-    <div class="emoji" id="mEmoji">🎉</div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mDish">
+    <button class="modal-close" id="closeBtn" title="Đóng (Esc)" aria-label="Đóng">✕</button>
+    <div class="m-photo" id="mPhoto"></div>
     <h3>Hôm nay mình ăn...</h3>
     <div class="dish" id="mDish"></div>
     <div class="btns">
@@ -211,16 +236,61 @@ const CATEGORIES = {
     dishes: ["BBQ Hàn Quốc", "Nướng Nhật (Yakiniku)", "Bò nướng lá lốt", "Hải sản nướng", "Ba chỉ nướng",
              "Gà nướng mật ong", "Sườn nướng BBQ", "Xiên que nướng", "Nướng ngói", "Bạch tuộc nướng",
              "Lòng nướng", "Bò cuộn nấm kim châm"]
+  },
+  hanoi: {
+    label: "🏮 Món Hà Nội", emoji: "🍜",
+    colors: ["#c92a2a", "#e67700", "#2b8a3e", "#1864ab", "#a61e4d", "#5f3dc4", "#d9480f", "#087f5b"],
+    dishes: ["Phở tái lăn", "Phở gà Hà Nội", "Phở cuốn", "Bún chả Hà Nội", "Bún thang",
+             "Bún đậu mắm tôm", "Bún ốc", "Bún mọc", "Bún cá", "Chả cá Lã Vọng",
+             "Bánh cuốn Thanh Trì", "Bánh tôm Hồ Tây", "Miến lươn", "Xôi xéo", "Bánh giò",
+             "Bánh đúc nóng", "Nem rán", "Nộm bò khô", "Ốc nóng", "Cháo sườn",
+             "Bánh rán", "Bánh khúc", "Chè bà cốt", "Cốm làng Vòng", "Kem Tràng Tiền",
+             "Cà phê trứng", "Ô mai Hàng Đường"]
   }
 };
+
+// Ảnh có sẵn trong thư mục images/ (nguồn: images/CREDITS.md)
+const IMAGES = {
+  "Bánh tráng trộn": "banh-trang-tron", "Trà sữa trân châu": "tra-sua", "Xoài lắc": "xoai-lac",
+  "Cá viên chiên": "ca-vien-chien", "Bột chiên": "bot-chien", "Gỏi cuốn": "goi-cuon", "Bánh flan": "banh-flan",
+  "Khoai tây chiên": "khoai-tay-chien", "Bánh xèo mini": "banh-xeo-mini", "Hột vịt lộn": "hot-vit-lon",
+  "Nem chua rán": "nem-chua-ran", "Bắp xào": "bap-xao",
+  "Cơm tấm sườn": "com-tam", "Phở bò": "pho-bo", "Bún chả": "bun-cha", "Bún bò Huế": "bun-bo-hue",
+  "Cơm gà Hải Nam": "com-ga-hai-nam", "Bánh mì thịt": "banh-mi", "Hủ tiếu Nam Vang": "hu-tieu",
+  "Mì Quảng": "mi-quang", "Bún riêu": "bun-rieu", "Cơm chiên dương châu": "com-chien",
+  "Bún thịt nướng": "bun-thit-nuong", "Miến gà": "mien-ga", "Cháo lòng": "chao-long", "Bánh canh cua": "banh-canh",
+  "Lẩu Thái": "lau-thai", "Lẩu bò": "lau-bo", "Lẩu dê": "lau-de", "Lẩu Tứ Xuyên": "lau-tu-xuyen",
+  "BBQ Hàn Quốc": "bbq-han-quoc", "Nướng Nhật (Yakiniku)": "yakiniku", "Bò nướng lá lốt": "bo-la-lot",
+  "Ba chỉ nướng": "ba-chi-nuong", "Gà nướng mật ong": "ga-nuong", "Sườn nướng BBQ": "suon-nuong",
+  "Xiên que nướng": "xien-que", "Bạch tuộc nướng": "bach-tuoc-nuong", "Lòng nướng": "long-nuong",
+  "Phở tái lăn": "pho-bo", "Phở gà Hà Nội": "pho-ga", "Bún chả Hà Nội": "bun-cha-hn", "Bún thang": "bun-thang",
+  "Bún đậu mắm tôm": "bun-dau", "Bún ốc": "bun-oc", "Bún mọc": "bun-moc", "Chả cá Lã Vọng": "cha-ca",
+  "Bánh cuốn Thanh Trì": "banh-cuon", "Bánh tôm Hồ Tây": "banh-tom", "Miến lươn": "mien-luon",
+  "Xôi xéo": "xoi-xeo", "Bánh giò": "banh-gio", "Bánh đúc nóng": "banh-duc", "Nem rán": "nem-ran",
+  "Nộm bò khô": "nom-bo-kho", "Bánh rán": "banh-ran", "Bánh khúc": "banh-khuc", "Cốm làng Vòng": "com-lang-vong",
+  "Kem Tràng Tiền": "kem-trang-tien", "Cà phê trứng": "ca-phe-trung", "Ô mai Hàng Đường": "o-mai"
+};
+
+// Biểu tượng dùng khi món chưa có ảnh
+const EMOJI = {
+  "Bánh tráng nướng": "🍕", "Chè Thái": "🍧", "Ốc luộc": "🐚", "Sữa chua mít": "🍨",
+  "Cơm văn phòng": "🍱", "Cơm rang dưa bò": "🍳",
+  "Lẩu gà lá é": "🐔", "Lẩu cá kèo": "🐟", "Lẩu hải sản": "🦐", "Lẩu mắm": "🐟",
+  "Lẩu riêu cua bắp bò": "🦀", "Lẩu nấm": "🍄", "Lẩu cua đồng": "🦀", "Lẩu ếch măng cay": "🐸",
+  "Hải sản nướng": "🦞", "Nướng ngói": "🔥", "Bò cuộn nấm kim châm": "🍄",
+  "Phở cuốn": "🌯", "Bún cá": "🐟", "Ốc nóng": "🐌", "Cháo sườn": "🥣", "Chè bà cốt": "🍮"
+};
+
 const ALL_KEY = "all";
 const STORAGE = "quay-mon-an:v1";
+const IMG_STORAGE = "quay-mon-an:images:v1";
 
 let state = load();
+let customImgs = loadImgs();   // ảnh người dùng tự chọn: { tên món: dataURL }
 let current = "antrua";
 let rotation = 0;          // radian hiện tại của vòng quay
 let spinning = false;
-let lastWinner = null;
+let rafId = 0;             // khung hình đang chờ của lần quay hiện tại
 
 function defaults() {
   const s = {};
@@ -238,6 +308,14 @@ function load() {
   return defaults();
 }
 function save() { localStorage.setItem(STORAGE, JSON.stringify(state)); }
+function loadImgs() {
+  try { const m = JSON.parse(localStorage.getItem(IMG_STORAGE)); if (m && typeof m === "object") return m; } catch (e) {}
+  return {};
+}
+function saveImgs() {
+  try { localStorage.setItem(IMG_STORAGE, JSON.stringify(customImgs)); return true; }
+  catch (e) { alert("Bộ nhớ trình duyệt đã đầy, không lưu được ảnh này."); return false; }
+}
 
 // Danh sách món đang hiển thị trên vòng quay: [{name, cat}]
 function items() {
@@ -249,10 +327,41 @@ function items() {
   return state[current].map(n => ({ name: n, cat: current }));
 }
 function colorFor(item, i) {
-  const pal = current === ALL_KEY
-    ? [CATEGORIES[item.cat].colors[i % 4], CATEGORIES[item.cat].colors[4 + (i % 4)]]
-    : CATEGORIES[current].colors;
-  return current === ALL_KEY ? pal[i % 2] : pal[i % pal.length];
+  if (current === ALL_KEY) {
+    const c = CATEGORIES[item.cat].colors;
+    return [c[i % 4], c[4 + (i % 4)]][i % 2];
+  }
+  const pal = CATEGORIES[current].colors;
+  return pal[i % pal.length];
+}
+function emojiFor(item) { return EMOJI[item.name] || CATEGORIES[item.cat].emoji; }
+
+// ---------- Ảnh ----------
+function photoSrc(name) {
+  return customImgs[name] || (IMAGES[name] ? `images/${IMAGES[name]}.jpg` : null);
+}
+const photoCache = new Map();  // src -> { img, ok, failed }
+function getPhoto(src) {
+  let p = photoCache.get(src);
+  if (!p) {
+    p = { img: new Image(), ok: false, failed: false };
+    p.img.onload = () => { p.ok = true; if (!spinning) drawWheel(); };
+    p.img.onerror = () => { p.failed = true; if (!spinning) { drawWheel(); renderList(); } };
+    p.img.src = src;
+    photoCache.set(src, p);
+  }
+  return p;
+}
+function readyPhoto(name) {
+  const src = photoSrc(name);
+  if (!src) return null;
+  const p = getPhoto(src);
+  return p.ok ? p.img : null;
+}
+// vẽ ảnh phủ kín hình vuông (cắt giữa nếu ảnh không vuông)
+function drawCover(g, img, x, y, s) {
+  const m = Math.min(img.naturalWidth, img.naturalHeight);
+  g.drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, x, y, s, s);
 }
 
 // ---------- Tabs ----------
@@ -264,14 +373,24 @@ function renderTabs() {
     const b = document.createElement("button");
     b.className = "tab" + (k === current ? " active" : "");
     b.textContent = label;
-    b.onclick = () => { if (spinning) return; current = k; rotation = 0; render(); };
+    b.onclick = () => selectTab(k);
     tabsEl.appendChild(b);
   }
+}
+// Bấm tab khác (kể cả khi đang quay): dừng lần quay và chuyển sang tab đó
+function selectTab(k) {
+  cancelSpin();
+  closeModal();
+  current = k;
+  rotation = 0;
+  render();
 }
 
 // ---------- Wheel ----------
 const canvas = document.getElementById("wheel");
 const ctx = canvas.getContext("2d");
+const EMOJI_FONT = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+
 function drawWheel() {
   const list = items();
   const W = canvas.width, c = W / 2, r = c - 12;
@@ -286,24 +405,57 @@ function drawWheel() {
     ctx.fillText("Chưa có món nào", c, c - 120);
     return;
   }
-  const seg = (Math.PI * 2) / list.length;
-  const fontSize = Math.max(18, Math.min(40, 520 / list.length + 14));
+  const n = list.length;
+  const seg = (Math.PI * 2) / n;
+  const hubR = r * 0.2;
+  // cỡ ảnh tròn ở mép ngoài mỗi ô; quá nhiều món thì bỏ ảnh
+  const tile = Math.min(140, 2 * (r - 80) * Math.sin(seg / 2) * 0.85);
+  const showTile = tile >= 40;
+  const tileR = r - tile / 2 - 16;               // khoảng cách tâm ảnh tới tâm vòng
+  const textRight = showTile ? tileR - tile / 2 - 14 : r - 24;
+  const maxW = textRight - hubR - 16;
+  const baseFont = Math.max(18, Math.min(36, 520 / n + 12));
+
   list.forEach((it, i) => {
     // góc bắt đầu: đỉnh trên (-90°) + rotation
     const start = rotation + i * seg - Math.PI / 2;
+    const color = colorFor(it, i);
     ctx.beginPath(); ctx.moveTo(c, c); ctx.arc(c, c, r, start, start + seg); ctx.closePath();
-    ctx.fillStyle = colorFor(it, i); ctx.fill();
+    ctx.fillStyle = color; ctx.fill();
     ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 3; ctx.stroke();
 
     ctx.save();
     ctx.translate(c, c); ctx.rotate(start + seg / 2);
-    ctx.textAlign = "right"; ctx.textBaseline = "middle";
-    ctx.fillStyle = "#fff"; ctx.font = `bold ${fontSize}px Segoe UI, sans-serif`;
-    ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 4;
+
+    if (showTile) {
+      ctx.save();
+      ctx.translate(tileR, 0); ctx.rotate(Math.PI / 2);   // đầu ảnh hướng ra ngoài
+      ctx.beginPath(); ctx.arc(0, 0, tile / 2 + 4, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff"; ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = 8; ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.arc(0, 0, tile / 2, 0, Math.PI * 2); ctx.clip();
+      const img = readyPhoto(it.name);
+      if (img) drawCover(ctx, img, -tile / 2, -tile / 2, tile);
+      else {
+        ctx.fillStyle = "#fff8f0"; ctx.fill();
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.font = `${Math.round(tile * 0.58)}px ${EMOJI_FONT}`;
+        ctx.fillText(emojiFor(it), 0, tile * 0.04);
+      }
+      ctx.restore();
+    }
+
+    ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff";
+    ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 5;
+    // thu nhỏ chữ cho vừa, nếu vẫn dài thì cắt bớt
+    let size = baseFont;
+    ctx.font = `bold ${size}px Segoe UI, sans-serif`;
+    while (ctx.measureText(it.name).width > maxW && size > 18) {
+      size -= 2; ctx.font = `bold ${size}px Segoe UI, sans-serif`;
+    }
     let text = it.name;
-    const maxW = r - 120;
     while (ctx.measureText(text).width > maxW && text.length > 3) text = text.slice(0, -2) + "…";
-    ctx.fillText(text, r - 24, 0);
+    ctx.fillText(text, textRight, 0);
     ctx.restore();
   });
 }
@@ -319,6 +471,7 @@ function indexAtPointer() {
 function spin() {
   const list = items();
   if (spinning || list.length < 2) return;
+  closeModal();
   spinning = true;
   document.getElementById("spinBtn").disabled = true;
   document.getElementById("result").textContent = "";
@@ -337,28 +490,43 @@ function spin() {
   let lastIdx = indexAtPointer();
 
   function frame(now) {
+    if (!spinning) return;   // đã bị huỷ
     const t = Math.min(1, (now - t0) / duration);
     const ease = 1 - Math.pow(1 - t, 4);
     rotation = startRot + total * ease;
     drawWheel();
     const idx = indexAtPointer();
     if (idx !== lastIdx) { tick(); lastIdx = idx; }
-    if (t < 1) requestAnimationFrame(frame);
+    if (t < 1) rafId = requestAnimationFrame(frame);
     else finish(list[indexAtPointer()]);
   }
-  requestAnimationFrame(frame);
+  rafId = requestAnimationFrame(frame);
+}
+
+function cancelSpin() {
+  if (!spinning) return;
+  cancelAnimationFrame(rafId);
+  spinning = false;
+  document.getElementById("spinBtn").disabled = items().length < 2;
 }
 
 function finish(item) {
   spinning = false;
-  lastWinner = item;
   document.getElementById("spinBtn").disabled = false;
   document.getElementById("result").textContent = "👉 " + item.name;
   document.getElementById("mDish").textContent = item.name;
-  document.getElementById("mEmoji").textContent = CATEGORIES[item.cat].emoji;
+  const ph = document.getElementById("mPhoto");
+  const src = photoSrc(item.name);
+  if (src && !getPhoto(src).failed) {
+    ph.style.backgroundImage = `url("${src}")`; ph.textContent = "";
+  } else {
+    ph.style.backgroundImage = ""; ph.textContent = emojiFor(item);
+  }
   document.getElementById("modal").classList.add("show");
   ding();
 }
+
+function closeModal() { document.getElementById("modal").classList.remove("show"); }
 
 // ---------- Âm thanh nhỏ (không cần file) ----------
 let audio;
@@ -374,6 +542,7 @@ function tick() { beep(900, 0.03, 0.03); }
 function ding() { beep(660, 0.15, 0.08, "sine"); setTimeout(() => beep(990, 0.3, 0.08, "sine"), 140); }
 
 // ---------- Danh sách ----------
+let pickFor = null;   // tên món đang chọn ảnh
 function renderList() {
   const ul = document.getElementById("list");
   const list = items();
@@ -384,20 +553,32 @@ function renderList() {
   document.getElementById("addForm").style.display = isAll ? "none" : "flex";
   document.getElementById("hint").textContent = isAll
     ? "Đang quay trộn tất cả các loại. Chọn từng loại để thêm món."
-    : "Thêm hoặc xoá món tuỳ ý. Danh sách được lưu trên trình duyệt của bạn.";
+    : "Thêm hoặc xoá món tuỳ ý. Bấm vào ảnh tròn để đổi ảnh. Danh sách được lưu trên trình duyệt của bạn.";
 
   list.forEach((it, i) => {
     const li = document.createElement("li");
     const name = document.createElement("span"); name.className = "name";
-    const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = colorFor(it, i);
-    name.appendChild(dot);
+
+    const th = document.createElement("button"); th.className = "thumb";
+    th.style.borderColor = colorFor(it, i);
+    th.title = "Bấm để chọn ảnh khác cho món này";
+    const src = photoSrc(it.name);
+    if (src && !getPhoto(src).failed) th.style.backgroundImage = `url("${src}")`;
+    else th.textContent = emojiFor(it);
+    th.onclick = () => { pickFor = it.name; document.getElementById("filePick").click(); };
+
+    name.appendChild(th);
     name.appendChild(document.createTextNode(it.name));
     if (isAll) { const t = document.createElement("span"); t.className = "tag"; t.textContent = CATEGORIES[it.cat].emoji; name.appendChild(t); }
-    const del = document.createElement("button"); del.textContent = "×"; del.title = "Xoá món";
+
+    const del = document.createElement("button"); del.className = "del"; del.textContent = "×"; del.title = "Xoá món";
     del.onclick = () => {
       if (spinning) return;
       const arr = state[it.cat]; const j = arr.indexOf(it.name);
       if (j >= 0) arr.splice(j, 1);
+      if (customImgs[it.name] && !Object.values(state).some(a => a.includes(it.name))) {
+        delete customImgs[it.name]; saveImgs();
+      }
       save(); render();
     };
     li.appendChild(name); li.appendChild(del);
@@ -408,23 +589,53 @@ function renderList() {
 
 function render() { renderTabs(); drawWheel(); renderList(); document.getElementById("result").textContent = ""; }
 
+// Chọn ảnh từ máy: cắt vuông 256px rồi lưu vào trình duyệt
+document.getElementById("filePick").onchange = e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file || !pickFor) return;
+  const name = pickFor;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const S = 256, cv = document.createElement("canvas");
+    cv.width = cv.height = S;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, S, S);
+    drawCover(g, img, 0, 0, S);
+    URL.revokeObjectURL(url);
+    const prev = customImgs[name];
+    customImgs[name] = cv.toDataURL("image/jpeg", 0.82);
+    if (!saveImgs()) { if (prev) customImgs[name] = prev; else delete customImgs[name]; return; }
+    drawWheel(); renderList();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); alert("Không đọc được file ảnh này."); };
+  img.src = url;
+};
+
 document.getElementById("addForm").onsubmit = e => {
   e.preventDefault();
   const inp = document.getElementById("newDish");
   const v = inp.value.trim();
   if (!v || current === ALL_KEY) return;
   if (!state[current].some(x => x.toLowerCase() === v.toLowerCase())) state[current].push(v);
+  cancelSpin();
   inp.value = ""; save(); render();
 };
 document.getElementById("resetBtn").onclick = () => {
   if (spinning) return;
-  if (confirm("Khôi phục toàn bộ danh sách món về mặc định?")) { state = defaults(); save(); render(); }
+  if (confirm("Khôi phục toàn bộ danh sách món về mặc định? Các ảnh bạn tự chọn cũng sẽ bị xoá.")) {
+    state = defaults(); customImgs = {}; save(); saveImgs(); render();
+  }
 };
 document.getElementById("spinBtn").onclick = spin;
-document.getElementById("okBtn").onclick = () => document.getElementById("modal").classList.remove("show");
-document.getElementById("againBtn").onclick = () => { document.getElementById("modal").classList.remove("show"); setTimeout(spin, 200); };
-document.getElementById("modal").onclick = e => { if (e.target.id === "modal") e.currentTarget.classList.remove("show"); };
 document.getElementById("hub").onclick = spin;
+document.getElementById("okBtn").onclick = closeModal;
+document.getElementById("closeBtn").onclick = closeModal;
+document.getElementById("againBtn").onclick = () => { closeModal(); setTimeout(spin, 200); };
+// bấm vào vùng nền xám bên ngoài hộp kết quả thì đóng
+document.getElementById("modal").addEventListener("click", e => { if (e.target === e.currentTarget) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
 render();
 </script>
